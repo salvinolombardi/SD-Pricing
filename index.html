@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SD Pricing Support</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b1b1d;--canvas:#f6f6f4;--surface:#fff;--surface2:#f7f7f5;--ink:#18181a;--muted:#6f6f76;--line:#e7e7e3;--side:#111113;--accent:#ff9f1c;--accentwash:#fff1da;--accentink:#8a4f00;--green:#17794f;--greenbg:#e5f5ec;--amber:#9a5b00;--amberbg:#fff1da}
+[data-theme=dark]{--bg:#09090a;--canvas:#19191c;--surface:#222226;--surface2:#2a2a2f;--ink:#f3f3f1;--muted:#a8a8b0;--line:#38383e;--accentwash:#3d3020;--accentink:#ffc56b;--green:#72d3a5;--greenbg:#1e382c;--amber:#ffc56b;--amberbg:#3d3020}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Be Vietnam Pro",system-ui,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border-radius:10px;padding:9px 14px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink)}button:hover{border-color:var(--accent)}button:focus-visible,.nav:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:#18181a;border-color:#18181a;color:#fff}[data-theme=dark] button.primary{background:var(--accent);border-color:var(--accent);color:#18181a}button.soft{background:var(--accentwash);color:var(--accentink);border-color:transparent}
+.app{min-height:100vh;display:grid;grid-template-columns:232px minmax(0,1fr);padding:12px;gap:12px}
+.side{background:var(--side);color:#fff;border-radius:18px;padding:22px 14px;display:flex;flex-direction:column;gap:30px}.brand{display:flex;gap:10px;align-items:center;padding:0 4px;line-height:1.25}.mark{flex:none;width:38px;height:38px;border-radius:11px;background:var(--accent);color:#18181a;display:grid;place-items:center;font-weight:800}.brand small{display:block;color:#a5a5ad;font-size:11px}
+.nav{padding:11px 12px;border-radius:10px;color:#c4c4ca;margin-bottom:4px;cursor:pointer;user-select:none;display:flex;gap:10px}.nav:hover{background:#ffffff12;color:#fff}.nav.active{background:#29292d;color:#fff;box-shadow:inset 3px 0 var(--accent)}.sidefoot{margin-top:auto;color:#9a9aa2;font-size:11px;border-top:1px solid #303034;padding:14px 8px 0}
+.main{background:var(--canvas);border-radius:18px;padding:26px clamp(14px,2.5vw,34px) 40px;min-width:0}.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:22px}.h1{font-size:26px;letter-spacing:-.02em;margin:0}.muted{color:var(--muted)}.small{font-size:12px}.actions,.sheet-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.stat,.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px}.stat{padding:16px 18px}.stat:first-child{background:#18181a;border-color:#18181a;color:#fff}.stat:first-child .statlabel{color:#c4c4ca}.stat:first-child .statnum{color:var(--accent)}.statlabel{font-size:12px;color:var(--muted)}.statnum{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.panel{padding:20px;margin-bottom:14px}.panelhead,.modalhead{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px}.panel h2{font-size:16px;margin:0}.desc{font-size:12px;color:var(--muted);margin-top:2px}
+.upload{background:var(--surface2);border:1.5px dashed #d9b47c;border-radius:12px;padding:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.upload p{margin:2px 0 0;color:var(--muted);font-size:12px}.hidden{display:none}.notice{background:var(--surface2);border-left:3px solid var(--accent);padding:10px 12px;border-radius:6px;font-size:12px;margin-top:12px}.notice.warn{background:var(--amberbg);color:var(--amber)}
+input,select{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--surface);color:var(--ink);min-width:0}input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}input[type=checkbox]{accent-color:var(--accent)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.search{flex:1;min-width:180px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:700px;font-variant-numeric:tabular-nums}th{text-align:left;background:var(--surface2);color:var(--muted);font-size:12px;font-weight:600;padding:11px 12px;white-space:nowrap}td{padding:10px 12px;border-top:1px solid var(--line)}tbody tr:hover{background:var(--surface2)}
+.tag{display:inline-block;padding:3px 10px;border-radius:30px;font-size:11px;font-weight:600;white-space:nowrap;background:var(--surface2);color:var(--muted)}.tag.green{background:var(--greenbg);color:var(--green)}.tag.amber{background:var(--amberbg);color:var(--amber)}.empty{text-align:center;padding:30px;color:var(--muted)}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chip,.check{font-size:12px;background:var(--surface2);border:1px solid var(--line);padding:5px 9px;border-radius:8px}.check input{vertical-align:middle}.checklist{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.modalback{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.modalback.show{display:flex}.modal{background:var(--surface);border-radius:16px;padding:22px;width:min(900px,100%);max-height:90vh;overflow:auto}.modalhead h2{font-size:17px;margin:0}.modalfoot{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.mapgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.mapcard{border:1px solid var(--line);border-radius:12px;padding:14px}.mapcard h3{font-size:14px;margin:0 0 6px}.mapcard label{display:block;font-size:12px;margin:8px 0 4px}.mapcard select{width:100%}.mapcard .check{display:inline-block;margin:0}.sheet-select{margin-top:4px}.danger{color:#b4233c}[data-theme=dark] .danger{color:#ff9baa}
+.toast{position:fixed;right:20px;bottom:20px;background:#18181a;color:#fff;padding:12px 16px;border-radius:10px;opacity:0;pointer-events:none;z-index:9}.toast.show{opacity:1}.footer{font-size:12px;color:var(--muted);margin-top:10px}
+@media(max-width:850px){.app{grid-template-columns:minmax(0,1fr);padding:8px}.side{padding:12px;gap:12px}.side nav{display:flex;overflow:auto;white-space:nowrap}.sidefoot{display:none}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.mapgrid{grid-template-columns:1fr}.panel{padding:14px}}
+.bar{display:grid;grid-template-columns:minmax(90px,200px) 1fr 60px;gap:12px;align-items:center;margin-top:10px;font-size:12px}progress{width:100%;height:10px;accent-color:var(--accent)}tr[hidden]{display:none}
+.side{position:sticky;top:12px;height:calc(100vh - 24px);overflow:auto}.sidebottom{margin-top:auto;display:grid;gap:12px}.sidebottom button{background:transparent;color:#fff;border-color:#3a3a40;text-align:left}.guide li{margin-bottom:10px}
+@media(max-width:850px){.side{position:static;height:auto}.sidebottom{margin:0}}
+@media(min-width:851px){.side{position:sticky;top:12px;height:calc(100vh - 24px);overflow:auto}}
+.guide li{margin-bottom:10px}
+details.mapcard{margin-top:8px}summary{cursor:pointer}.preview table{min-width:0;font-size:11px}.preview td,.preview th{padding:4px 8px;white-space:nowrap}.preview tr.head{background:var(--accentwash)}
+</style></head><body data-theme="light"><div class="app">
+<aside class="side"><div class="brand"><div class="mark">SD</div><div><b>SD Pricing Support</b><small data-k="tagline">Quản lý giá sản phẩm</small></div></div><nav><div class="nav active" data-page="catalog" role="button" tabindex="0"><span aria-hidden="true">▦</span><span data-k="catalog">Danh mục sản phẩm</span></div><div class="nav" data-page="matching" role="button" tabindex="0"><span aria-hidden="true">⇄</span><span data-k="matching">Đối chiếu sản phẩm</span></div><div class="nav" data-page="sheets" role="button" tabindex="0"><span aria-hidden="true">▤</span><span data-k="navSheets">Sheet trong workbook</span></div></nav><div class="sidebottom"><button id="guide">? &nbsp;<span data-k="guide">Hướng dẫn sử dụng</span></button><div class="sidefoot" data-k="local">Dữ liệu được xử lý ngay trên máy của bạn</div></div></aside>
+<main class="main"><header class="top"><div><h1 class="h1" id="pageHeading" data-k="title">Product pricing workspace</h1><div class="muted small" id="pageSubtitle" data-k="subtitle">Analyze workbook columns, consolidate products and distribute values.</div></div><div class="actions"><span class="muted small" id="saved" role="status"></span><button id="undo" disabled>↶ Hoàn tác</button><button id="theme">☾</button><button id="lang">EN</button><button id="export">↓ <span data-k="export">Export workbook</span></button><button class="primary" id="review" data-k="review">Review updates</button></div></header>
+<section class="stats"><div class="stat"><div class="statlabel" data-k="sheets">Workbook sheets</div><div class="statnum" id="nSheets">0</div></div><div class="stat"><div class="statlabel" data-k="rows">Source rows</div><div class="statnum" id="nRows">0</div></div><div class="stat"><div class="statlabel" data-k="unique">Unique products</div><div class="statnum" id="nUnique">0</div></div><div class="stat"><div class="statlabel" data-k="columns">Detected columns</div><div class="statnum" id="nCols">0</div></div></section>
+<section class="panel page-panel" id="importPanel"><div class="panelhead"><div><h2 data-k="importTitle">Import Excel workbook</h2><div class="desc" data-k="importDesc">Each worksheet is analyzed separately. Select the product column and any number of columns to price.</div></div><span class="tag" id="fileCount">0 tệp</span></div><div class="upload"><div><b data-k="upload">Add Excel files</b><p data-k="support">Supports .xlsx, .xls and .csv. No fixed cost-column names.</p></div><div class="actions"><input class="hidden" type="file" id="file" accept=".xlsx,.xls,.csv"><button class="primary" id="choose" data-k="choose">Choose files</button><button id="demo" data-k="demo">Load sample</button></div></div><div id="files" class="chips"></div><div class="notice" data-k="privacy">Files are processed in this browser. Export creates a new workbook; it does not overwrite the original file.</div></section>
+<section class="panel page-panel" id="overview"></section>
+<section class="panel page-panel" id="masterPanel"><div class="panelhead"><div><h2 data-k="master">Consolidated master sheet</h2><div class="desc" data-k="masterDesc">One row per unique product. All selected pricing fields are generated dynamically from your workbook.</div></div><span class="tag green">Master</span></div><div class="toolbar"><input class="search" id="search" placeholder="Search product"><select id="status"><option value="all">All products</option><option value="missing">Missing values</option><option value="priced">Fully priced</option><option value="warn" id="warnOpt">Cần kiểm tra</option></select></div><div class="toolbar"><button id="all"></button><select id="bulkField"></select><input id="bulkValue" inputmode="decimal"><button class="soft" id="bulkApply"></button></div><div class="desc" id="pasteHint" style="margin-bottom:8px"></div><div id="pager" class="actions" style="margin-bottom:8px"></div><div class="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Import a workbook or load sample data.</td></tr></tbody></table></div><div class="footer" data-k="hint">Use the column setup for each sheet to choose which fields should be centrally priced.</div></section>
+<section class="panel page-panel" id="duplicatesPanel"><div class="panelhead"><div><h2 data-k="dupes">Potential duplicate names</h2><div class="desc" data-k="dupesDesc">Similar names are suggestions only. Confirm before merging.</div></div><span class="tag amber" id="dupeCount">0</span></div><div id="dupeList" class="empty">No potential duplicates.</div></section>
+<section class="panel page-panel hidden" id="sheetsPanel">
+<div class="panelhead"><div><h2 data-k="sheetsTitle">Workbook sheets</h2><div class="desc" data-k="sheetsDesc">Inspect each worksheet, its dimensions, detected columns and source rows.</div></div><span class="tag" id="sheetCount">0</span></div>
+<div id="sheetList"><div class="empty" data-k="emptySheets">Import a workbook to inspect its worksheets.</div></div>
+</section>
+</main></div>
+<div class="modalback" id="back"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Configure columns</h2><button id="close">✕</button></div><div id="modalBody"></div><div class="modalfoot" id="modalFoot"></div></div></div><div class="toast" id="toast"></div>
+<script>
+const words={
+vi:{guide:'Hướng dẫn sử dụng',tagline:'Quản lý giá sản phẩm',local:'Dữ liệu được xử lý ngay trên máy của bạn',navSheets:'Sheet trong workbook',searchPh:'Tìm sản phẩm',catalog:'Danh mục sản phẩm',matching:'Đối chiếu sản phẩm',sheets:'Các sheet workbook',sheetsTitle:'Các sheet trong workbook',sheetsDesc:'Kiểm tra từng sheet, kích thước, cột được nhận diện và dữ liệu nguồn.',emptySheets:'Hãy nhập workbook để xem các sheet.',title:'Không gian định giá sản phẩm',subtitle:'Phân tích cột Excel, hợp nhất sản phẩm và phân bổ dữ liệu.',export:'Xuất workbook',review:'Xem trước cập nhật',sheets:'Số sheet',rows:'Tổng dòng dữ liệu',unique:'Sản phẩm duy nhất',columns:'Số cột được phân tích',importTitle:'Nhập workbook Excel',importDesc:'Mỗi sheet được phân tích riêng. Chọn cột sản phẩm và tùy ý số cột cần định giá.',upload:'Thêm file Excel',support:'Hỗ trợ .xlsx, .xls, .csv. Không cố định tên cột chi phí.',choose:'Chọn file',demo:'Dùng dữ liệu mẫu',privacy:'File được xử lý trên trình duyệt. Xuất ra workbook mới, không ghi đè file gốc.',master:'Bảng tổng hợp sản phẩm',masterDesc:'Mỗi sản phẩm duy nhất có một dòng. Các trường định giá được tạo động theo workbook.',hint:'Thiết lập cột riêng cho từng sheet để chọn những trường cần quản lý tập trung.',dupes:'Tên sản phẩm có thể trùng',dupesDesc:'Tên gần giống chỉ là gợi ý. Hãy xác nhận trước khi gộp.',product:'Sản phẩm',occurrences:'Số dòng',status:'Trạng thái',sources:'Sheet nguồn',all:'Tất cả',missing:'Thiếu giá trị',priced:'Đã đủ giá',empty:'Chưa có dữ liệu. Hãy nhập workbook hoặc dùng dữ liệu mẫu.',configure:'Thiết lập cột',productCol:'Cột tên sản phẩm',priceCols:'Chọn các cột cần định giá',canonical:'Tên trường dùng trong bảng tổng hợp',save:'Lưu thiết lập',cancel:'Hủy',sheet:'Sheet',file:'Tệp',column:'Cột',reviewTitle:'Xem trước cập nhật',reviewDesc:'Giá trị từ bảng tổng hợp sẽ được điền vào mọi dòng sản phẩm tương ứng ở sheet gốc.',apply:'Xác nhận cập nhật',back:'Quay lại',merge:'Gộp sản phẩm',mergeHint:'Chỉ gộp nếu đây thực sự là cùng một sản phẩm và cùng quy cách.',keep:'Giữ riêng',same:'Đúng là một sản phẩm',old:'Giá trị cũ',new:'Giá trị mới',loaded:'Đã tải dữ liệu mẫu',imported:'Đã nhập',updated:'Đã cập nhật',rowsWord:'dòng',noData:'Không có dữ liệu để xuất.',match:'Độ tương đồng',sourcesTitle:'Các dòng nguồn',notMapped:'Chưa thiết lập cột',name:'Tên chuẩn',field:'Trường định giá',value:'Giá trị',allSheets:'Tất cả sheet',dark:'Chế độ tối',light:'Chế độ sáng'},
+en:{guide:'User guide',tagline:'Product price management',local:'Your data is processed on this device',navSheets:'Workbook sheets',searchPh:'Search product',catalog:'Product catalog',matching:'Match review',sheets:'Workbook sheets',sheetsTitle:'Workbook sheets',sheetsDesc:'Inspect each worksheet, its dimensions, detected columns and source rows.',emptySheets:'Import a workbook to inspect its worksheets.',title:'Product pricing workspace',subtitle:'Analyze Excel columns, consolidate products and distribute values.',export:'Export workbook',review:'Review updates',sheets:'Workbook sheets',rows:'Source rows',unique:'Unique products',columns:'Detected columns',importTitle:'Import Excel workbook',importDesc:'Each worksheet is analyzed separately. Select the product column and any number of columns to price.',upload:'Add Excel files',support:'Supports .xlsx, .xls and .csv. No fixed cost-column names.',choose:'Choose files',demo:'Load sample',privacy:'Files are processed in this browser. Export creates a new workbook; it does not overwrite the original file.',master:'Consolidated master sheet',masterDesc:'One row per unique product. Pricing fields are generated dynamically from your workbook.',hint:'Configure each sheet separately to choose which fields are centrally managed.',dupes:'Potential duplicate names',dupesDesc:'Similar names are suggestions only. Confirm before merging.',product:'Product',occurrences:'Rows',status:'Status',sources:'Source sheets',all:'All products',missing:'Missing values',priced:'Fully priced',empty:'No data yet. Import a workbook or load sample data.',configure:'Configure columns',productCol:'Product name column',priceCols:'Select columns to price',canonical:'Master-sheet field name',save:'Save setup',cancel:'Cancel',sheet:'Sheet',file:'File',column:'Column',reviewTitle:'Review updates',reviewDesc:'Master-sheet values will be written to every matching product row in source sheets.',apply:'Confirm updates',back:'Back',merge:'Merge products',mergeHint:'Only merge if these are the same product and specification.',keep:'Keep separate',same:'Same product — merge',old:'Old value',new:'New value',loaded:'Sample data loaded',imported:'Imported',updated:'Updated',rowsWord:'rows',noData:'No data to export.',match:'Similarity',sourcesTitle:'Source rows',notMapped:'Columns not configured',name:'Master name',field:'Pricing field',value:'Value',allSheets:'All sheets',dark:'Dark mode',light:'Light mode'}
+};
+let lang='vi', files=[], records=[], fields=[], products=[], duplicates=[], idSeq=1, pending=[];
+const $=id=>document.getElementById(id), tr=k=>words[lang][k]||k, norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2400)}
+function modal(title,body,foot){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalFoot').innerHTML=foot;$('back').classList.add('show')}
+function closeModal(){ $('back').classList.remove('show') }
+function similarity(a,b){a=norm(a);b=norm(b);if(!a||!b)return 0;let p=Array(b.length+1).fill(0);for(let i=0;i<=a.length;i++){let c=Array(b.length+1).fill(0);c[0]=i;for(let j=1;j<=b.length;j++)c[j]=Math.min(c[j-1]+1,p[j]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return 1-p[b.length]/Math.max(a.length,b.length)}
+const nameKey=s=>String(s??'').normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
+const productKey=s=>encodeURIComponent(nameKey(s)).replace(/'/g,'%27');
+function allFieldNames(){return [...new Set(files.flatMap(f=>f.sheets.flatMap(s=>s.fields.map(x=>x.key))))]}
+let dupeCache={k:null,v:[]};
+function findDupes(){const k=products.map(p=>p.key).join('|');if(dupeCache.k!==k){
+ const it=products.map((p,i)=>{const t=norm(p.name);let m=0;for(const c of t)m|=1<<(c.charCodeAt(0)%31);return {i,p,t,m}}).filter(x=>x.t).sort((x,y)=>x.t.length-y.t.length),out=[],end=Date.now()+2500;
+ const bits=n=>{let c=0;for(;n;n&=n-1)c++;return c};
+ outer:for(let i=0;i<it.length;i++){if(Date.now()>end)break;const x=it[i];for(let j=i+1;j<it.length;j++){const y=it[j],max=y.t.length,lim=Math.floor(max*.22);if(max-x.t.length>lim)break;if(bits(x.m&~y.m)>lim||bits(y.m&~x.m)>lim)continue;const sc=similarity(x.p.name,y.p.name);if(sc>=.78&&(sc===1||x.t.length>4)){out.push({id:'d'+x.i+'_'+y.i,a:x.p.key,b:y.p.key,score:sc});if(out.length>=300)break outer}}}
+ dupeCache={k,v:out}}return dupeCache.v.slice()}
+let pageNo=0,filtered=[],visible=[];const PAGE=100;
+function rebuild(){
+ let map=new Map();records.forEach(r=>{let k=r.masterKey||productKey(r.name);if(!k)return;if(!map.has(k))map.set(k,[]);map.get(k).push(r)});
+ products=[...map].map(([key,rows])=>{let vals={};fields.forEach(f=>{let found=rows.find(r=>r.values[f.key]!==''&&r.values[f.key]!==undefined);vals[f.key]=found?found.values[f.key]:''});let variants=[...new Set(rows.map(r=>String(r.name??'').trim()).filter(Boolean))];return {key,name:rows[0].masterName||rows[0].name,variants,displayName:variants.join(' / '),rows,values:vals}});
+ duplicates=findDupes();
+ render();
+}
+function render(){
+ $('nSheets').textContent=files.reduce((n,f)=>n+f.sheets.length,0);$('nRows').textContent=records.length;$('nUnique').textContent=products.length;$('nCols').textContent=fields.length;$('fileCount').textContent=files.length+(lang==='vi'?' tệp':' files');$('files').innerHTML=files.map(f=>`<span class="chip">${esc(f.name)} · ${f.sheets.length} sheet</span>`).join('');
+ let q=norm($('search').value),st=$('status').value,arr=products.filter(p=>(!q||norm(p.name).includes(q))&&(st==='all'||(st==='missing'&&fields.some(f=>p.values[f.key]===''))||(st==='priced'&&fields.length&&fields.every(f=>p.values[f.key]!==''))));
+ if(st==='warn'&&typeof issues==='function')arr=arr.filter(p=>issues(p).length);
+ filtered=arr;pageNo=Math.max(0,Math.min(pageNo,Math.ceil(arr.length/PAGE)-1));visible=arr.slice(pageNo*PAGE,(pageNo+1)*PAGE);
+ $('pager').innerHTML=arr.length>PAGE?`<button onclick="pageNo--;render()" ${pageNo?'':'disabled'}>‹</button> <span class="small">${pageNo*PAGE+1}–${pageNo*PAGE+visible.length} / ${arr.length}</span> <button onclick="pageNo++;render()" ${(pageNo+1)*PAGE<arr.length?'':'disabled'}>›</button>`:'';
+ $('thead').innerHTML=`<tr><th>${tr('product')}</th><th>${tr('occurrences')}</th>${fields.map(f=>`<th>${esc(f.label)}</th>`).join('')}<th>${tr('status')}</th><th>${tr('sources')}</th></tr>`;
+ $('tbody').innerHTML=arr.length?visible.map(p=>{let complete=fields.length&&fields.every(f=>p.values[f.key]!=='');return `<tr><td><b>${esc(p.name)}</b></td><td>${p.rows.length}</td>${fields.map(f=>`<td><input type="number" step="any" style="width:130px" placeholder="—" value="${esc(p.values[f.key])}" onchange="setValue('${esc(p.key)}','${esc(f.key)}',this.value)"></td>`).join('')}<td><span class="tag ${complete?'green':'amber'}">${complete?tr('priced'):tr('missing')}</span></td><td><button onclick="sourceRows('${esc(p.key)}')">${[...new Set(p.rows.map(r=>r.sheetLabel))].length} · ${tr('sources')}</button></td></tr>`}).join(''):`<tr><td colspan="${fields.length+4}" class="empty">${tr('empty')}</td></tr>`;
+ $('dupeCount').textContent=duplicates.length;$('dupeList').innerHTML=duplicates.length?duplicates.slice(0,50).map(d=>{let a=products.find(p=>p.key===d.a),b=products.find(p=>p.key===d.b);return `<div class="mapcard" style="margin:8px 0"><b>${esc(a.name)} ↔ ${esc(b.name)}</b> <span class="tag amber">${Math.round(d.score*100)}% ${tr('match')}</span><div style="margin-top:9px"><button class="primary" onclick="askMerge('${d.id}')">${tr('same')}</button> <button onclick="keep('${d.id}')">${tr('keep')}</button></div></div>`}).join(''):`<div class="empty">${tr('empty')}</div>`;
+}
+
+let currentPage='catalog';
+function showPage(page){
+ currentPage=page;
+ document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
+ ['overview','importPanel','masterPanel','duplicatesPanel','sheetsPanel'].forEach(id=>$(id).classList.add('hidden'));
+ if(page==='catalog'){$('overview').classList.remove('hidden');$('importPanel').classList.remove('hidden');$('masterPanel').classList.remove('hidden');}
+ if(page==='matching'){$('duplicatesPanel').classList.remove('hidden');}
+ if(page==='sheets'){$('sheetsPanel').classList.remove('hidden');renderSheets();}
+ let titles={catalog:tr('title'),matching:tr('matching'),sheets:tr('sheetsTitle')};
+ $('pageHeading').textContent=titles[page]||tr('title');
+ $('pageSubtitle').textContent=page==='catalog'?tr('subtitle'):page==='matching'?tr('dupesDesc'):tr('sheetsDesc');
+ $('review').style.display=page==='catalog'?'':'none';
+}
+function renderSheets(){
+ let total=files.reduce((n,f)=>n+f.sheets.length,0);
+ $('sheetCount').textContent=total+' sheet';
+ if(!total){$('sheetList').innerHTML=`<div class="empty">${tr('emptySheets')}</div>`;return}
+ let file=files[0];
+ $('sheetList').innerHTML=`
+ <div class="toolbar" style="justify-content:space-between;align-items:center">
+   <label class="check"><input type="checkbox" id="selectAllSheets"> ${lang==='vi'?'Chọn tất cả sheet':'Select all sheets'}</label>
+   <button class="danger" id="deleteSelectedSheets">${lang==='vi'?'Xóa sheet đã chọn':'Delete selected sheets'}</button>
+ </div>
+ <div class="mapcard" style="margin:9px 0 14px">
+   <div class="panelhead" style="margin-bottom:0">
+     <div><div class="desc">${lang==='vi'?'WORKBOOK ĐANG MỞ':'CURRENT WORKBOOK'}</div><h3 style="margin:3px 0 0">${esc(file.name)}</h3><div class="desc">${total} ${lang==='vi'?'sheet':'sheets'}</div></div>
+     <button class="danger" id="deleteWorkbook">${lang==='vi'?'Xóa workbook':'Delete workbook'}</button>
+   </div>
+ </div>
+ ${files.flatMap((f,fi)=>f.sheets.map((sh,si)=>{
+  let rows=records.filter(r=>r.fileName===f.name&&r.sourceSheet===sh.name).length;
+  let cols=sh.headers||sh.aoa[0]||[];
+  let configured=sh.fields.length;
+  return `<div class="mapcard" style="margin:9px 0">
+   <div class="panelhead">
+    <div style="display:flex;gap:9px;align-items:flex-start;min-width:0">
+     <input class="sheet-select" type="checkbox" data-sheet-select="${fi}:${si}" aria-label="Select ${esc(sh.name)}">
+     <div><h3>${esc(sh.name)}</h3><div class="desc">${esc(f.name)} · ${rows} ${tr('rowsWord')} · ${cols.length} ${tr('columns').toLowerCase()}</div></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="soft" onclick="inspectSheet(${fi},${si})">${lang==='vi'?'Xem dữ liệu':'View data'} →</button>
+      <button class="danger" onclick="deleteOneSheet(${fi},${si})">${lang==='vi'?'Xóa sheet':'Delete sheet'}</button>
+    </div>
+   </div>
+   <div class="chips">${cols.map((c,i)=>`<span class="chip">${i+1}. ${esc(c||('Column '+(i+1)))}</span>`).join('')}</div>
+   <div class="desc" style="margin-top:9px">${lang==='vi'?'Cột sản phẩm':'Product column'}: <b>${esc(cols[sh.productCol]||'—')}</b> · ${configured} ${lang==='vi'?'trường định giá':'pricing fields'}</div>
+  </div>`;
+ }).join('')).join('')}`;
+ $('selectAllSheets').onchange=e=>document.querySelectorAll('[data-sheet-select]').forEach(cb=>cb.checked=e.target.checked);
+ $('deleteSelectedSheets').onclick=()=>{
+  let selected=[...document.querySelectorAll('[data-sheet-select]:checked')].map(cb=>cb.dataset.sheetSelect.split(':').map(Number));
+  if(!selected.length){toast(lang==='vi'?'Bạn chưa chọn sheet nào.':'Select at least one sheet.');return}
+  if(!confirm(lang==='vi'?`Xóa ${selected.length} sheet đã chọn khỏi SD Pricing Support? File Excel gốc không bị ảnh hưởng.`:`Remove ${selected.length} selected sheet(s) from SD Pricing Support? The original Excel file will not be changed.`))return;
+  selected.sort((a,b)=>b[0]-a[0]||b[1]-a[1]).forEach(([fi,si])=>removeSheetData(fi,si));
+  afterSheetRemoval();
+ };
+ $('deleteWorkbook').onclick=deleteAllWorkbooks;
+}
+function removeSheetData(fi,si){
+ let f=files[fi];if(!f||!f.sheets[si])return;
+ let sh=f.sheets[si];
+ records=records.filter(r=>!(r.fileName===f.name&&r.sourceSheet===sh.name));
+ f.sheets.splice(si,1);
+ if(!f.sheets.length)files.splice(fi,1);
+}
+function afterSheetRemoval(){
+ fields=[];
+ files.forEach(f=>f.sheets.forEach(sh=>sh.fields.forEach(field=>{
+  if(!fields.some(x=>x.key===field.key))fields.push({key:field.key,label:field.label});
+ })));
+ rebuild();
+ renderSheets();
+ toast(lang==='vi'?'Đã xóa dữ liệu khỏi SD Pricing Support.':'Removed from SD Pricing Support.');
+}
+function deleteOneSheet(fi,si){
+ let sh=files[fi]?.sheets[si];if(!sh)return;
+ if(!confirm(lang==='vi'?`Bạn có chắc muốn xóa sheet "${sh.name}" khỏi SD Pricing Support? File Excel gốc không bị ảnh hưởng.`:`Remove sheet "${sh.name}" from SD Pricing Support? The original Excel file will not be changed.`))return;
+ removeSheetData(fi,si);afterSheetRemoval();
+}
+function deleteAllWorkbooks(){
+ if(!files.length){toast(lang==='vi'?'Không có workbook để xóa.':'There is no workbook to delete.');return}
+ if(!confirm(lang==='vi'?'Xóa toàn bộ workbook và dữ liệu đang mở khỏi SD Pricing Support? File Excel gốc trên máy vẫn được giữ nguyên.':'Remove the entire workbook and all its data from SD Pricing Support? The original Excel file on your computer will remain unchanged.'))return;
+ files=[];records=[];fields=[];products=[];duplicates=[];pending=[];
+ rebuild();renderSheets();toast(lang==='vi'?'Đã xóa workbook khỏi SD Pricing Support.':'Workbook removed from SD Pricing Support.');
+}
+
+function inspectSheet(fi,si){
+ let sh=files[fi].sheets[si],rows=records.filter(r=>r.fileName===files[fi].name&&r.sourceSheet===sh.name);
+ let headers=sh.headers||sh.aoa[0]||[];
+ let body=`<div class="notice">${esc(files[fi].name)} · ${esc(sh.name)} · ${rows.length} ${tr('rowsWord')} · ${headers.length} ${tr('columns').toLowerCase()}</div><div class="chips">${headers.map((h,i)=>`<span class="chip">${i+1}. ${esc(h||('Column '+(i+1)))}${i===sh.productCol?' · PRODUCT':''}${sh.fields.some(f=>f.col===i)?' · PRICE':''}</span>`).join('')}</div><div class="tablewrap" style="margin-top:12px"><table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${sh.aoa.slice(1,51).map(row=>`<tr>${headers.map((h,i)=>`<td>${esc(row[i]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="footer">${lang==='vi'?'Hiển thị tối đa 50 dòng đầu tiên.':'Showing up to the first 50 rows.'}</div>`;
+ modal(sh.name,body,`<button onclick="closeModal()">${tr('cancel')}</button>`);
+}
+function setValue(key,fkey,val){let p=products.find(x=>x.key===key);if(!p)return;p.values[fkey]=val===''?'':Number(val);render()}
+function sourceRows(key){let p=products.find(x=>x.key===key);let body=`<div class="tablewrap"><table><thead><tr><th>${tr('file')}</th><th>${tr('sheet')}</th><th>Row</th><th>${tr('product')}</th>${fields.map(f=>`<th>${esc(f.label)}</th>`).join('')}</tr></thead><tbody>${p.rows.map(r=>`<tr><td>${esc(r.fileName)}</td><td>${esc(r.sheetLabel)}</td><td>${r.rowNo}</td><td>${esc(r.name)}</td>${fields.map(f=>`<td>${esc(r.values[f.key]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;modal(tr('sourcesTitle'),body,`<button onclick="closeModal()">${tr('cancel')}</button>`)}
+function askMerge(id){let d=duplicates.find(x=>x.id===id),a=products.find(p=>p.key===d.a),b=products.find(p=>p.key===d.b);modal(tr('merge'),`<div class="notice warn">${tr('mergeHint')}</div><p>${esc(a.name)} (${a.rows.length})</p><p>${esc(b.name)} (${b.rows.length})</p><label>${tr('name')}</label><input id="mergeName" style="width:100%" value="${esc(a.name)}">`,`<button onclick="closeModal()">${tr('cancel')}</button><button class="primary" onclick="merge('${id}')">${tr('merge')}</button>`)}
+function merge(id){let d=duplicates.find(x=>x.id===id),a=products.find(p=>p.key===d.a),b=products.find(p=>p.key===d.b),name=$('mergeName').value.trim()||a.name;[...a.rows,...b.rows].forEach(r=>{r.masterKey='merged-'+d.a;r.masterName=name;fields.forEach(f=>{if((r.values[f.key]===''||r.values[f.key]===undefined)&&a.values[f.key]!=='')r.values[f.key]=a.values[f.key]})});closeModal();rebuild()}
+function keep(id){duplicates=duplicates.filter(x=>x.id!==id);render()}
+function autoProduct(headers){let pats=/product|item|material|description|ten hang|ten san pham|san pham|vat tu|name/;let idx=headers.findIndex(h=>pats.test(norm(h)));return idx<0?0:idx}
+function openMapping(file,wb){let sheets=wb.SheetNames.map(name=>{let aoa=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''});return {name,aoa,headers:aoa[0]||[]}});let configs=[];
+let cards=sheets.map((s,i)=>{let pi=autoProduct(s.headers);let candidates=s.headers.map((h,j)=>({h:String(h||'Column '+(j+1)),j})).filter(x=>x.j!==pi);return `<div class="mapcard" id="card${i}"><h3>${esc(s.name)} <span class="tag">${s.headers.length} ${lang==='vi'?'cột':'columns'}</span></h3><label>${tr('productCol')}</label><select id="prod${i}">${s.headers.map((h,j)=>`<option value="${j}" ${j===pi?'selected':''}>${esc(h||'Column '+(j+1))}</option>`).join('')}</select><label>${tr('priceCols')}</label><div class="checklist">${candidates.map(x=>`<label class="check"><input type="checkbox" class="cost${i}" value="${x.j}"> ${esc(x.h)}</label>`).join('')}</div><div class="small muted" style="margin-top:7px">${lang==='vi'?'Chỉ chọn những cột cần nhập tập trung và phân bổ về các sheet.':'Choose only columns whose values should be centrally entered and distributed.'}</div></div>`}).join('');
+modal(tr('configure')+' · '+file.name,`${files.length?`<div class="notice warn">${lang==='vi'?'Bạn đang mở một workbook khác. Khi lưu cấu hình workbook mới này, dữ liệu workbook cũ sẽ được thay thế trong SD Pricing Support, không ghép chung. File Excel gốc trên máy không bị xóa.':'Another workbook is currently open. Saving this new workbook setup will replace the previous workbook in SD Pricing Support, not merge them. The original Excel file on your computer will not be deleted.'}</div>`:''}<div class="notice">${lang==='vi'?'Mỗi sheet có thể có số cột và cách đặt tên khác nhau. Chọn cột sản phẩm, sau đó đánh dấu tất cả trường cần định giá.':'Each sheet can have different columns and headers. Choose the product column, then select every field to be centrally priced.'}</div><div class="mapgrid">${cards}</div>`,`<button onclick="closeModal()">${tr('cancel')}</button><button class="primary" id="confirmMap">${files.length?(lang==='vi'?'Thay workbook hiện tại':'Replace current workbook'):tr('save')}</button>`);
+$('confirmMap').onclick=()=>{let newRecords=[],fileSheets=[],fieldMap=new Map();sheets.forEach((s,i)=>{let pc=Number($('prod'+i).value),selected=[...document.querySelectorAll('.cost'+i+':checked')].map(el=>Number(el.value));let sheetFields=selected.map(j=>{let label=String(s.headers[j]||'Column '+(j+1)).trim();let key=productKey(label)||'column'+j;if(!fieldMap.has(key))fieldMap.set(key,label);return {col:j,key,label}});let sheet={name:s.name,aoa:s.aoa,productCol:pc,fields:sheetFields};fileSheets.push(sheet);s.aoa.slice(1).forEach((line,ri)=>{let name=String(line[pc]??'').trim();if(!name)return;let vals={};sheetFields.forEach(f=>vals[f.key]=line[f.col]??'');newRecords.push({name,values:vals,fileName:file.name,sheetLabel:s.name,rowNo:ri+2,sourceSheet:s.name,sourceRow:ri+2})})});files=[];records=[];fields=[];fileSheets.forEach(s=>s.fields.forEach(f=>{if(!fields.some(x=>x.key===f.key))fields.push({key:f.key,label:f.label})}));files.push({name:file.name,sheets:fileSheets});records.push(...newRecords);closeModal();rebuild();toast(tr('imported')+' '+newRecords.length+' '+tr('rowsWord'))}
+}
+$('choose').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files&&e.target.files[0];if(f){try{let wb=XLSX.read(await f.arrayBuffer(),{type:'array'});openMapping(f,wb)}catch(err){toast('Cannot read '+f.name)}}e.target.value='';};
+$('demo').onclick=()=>{let a=[['SKU','Tên sản phẩm','Giá mua','Chi phí vận chuyển','Thuế'],['P01','Bàn làm việc','','',''],['P02','Ghế xoay','','',''],['P03','Bàn làm việc','','',''],['P04','Đèn bàn','','','']];let b=[['Code','Product name','Giá mua','Phí đóng gói'],['X1','Ghế xoay','',''],['X2','Kệ sách','',''],['X3','Bàn làm việc','','']];function addSheet(file,name,aoa,pc,cols){let sh={name,aoa,productCol:pc,fields:cols.map(j=>({col:j,key:norm(aoa[0][j]),label:aoa[0][j]}))};files.push({name:file,sheets:[sh]});aoa.slice(1).forEach((line,i)=>{let values={};sh.fields.forEach(f=>values[f.key]=line[f.col]??'');records.push({name:line[pc],values,fileName:file,sheetLabel:name,rowNo:i+2,sourceSheet:name,sourceRow:i+2})});sh.fields.forEach(f=>{if(!fields.some(x=>x.key===f.key))fields.push({key:f.key,label:f.label})})}addSheet('Demo.xlsx','BangGia',a,1,[2,3,4]);addSheet('Demo.xlsx','PhuLuc',b,1,[2,3]);rebuild();toast(tr('loaded'))};
+function review(){let priced=products.filter(p=>fields.some(f=>p.values[f.key]!==''));if(!priced.length){toast('No values entered');return}pending=priced.flatMap(p=>p.rows.map(r=>({p,r})));let body=`<div class="notice">${tr('reviewDesc')}</div><p><b>${pending.length}</b> ${tr('rowsWord')} · ${priced.length} ${tr('unique')}</p><div class="tablewrap"><table><thead><tr><th>${tr('product')}</th><th>${tr('sheet')}</th>${fields.map(f=>`<th>${esc(f.label)}</th>`).join('')}</tr></thead><tbody>${pending.slice(0,100).map(x=>`<tr><td>${esc(x.p.name)}</td><td>${esc(x.r.sheetLabel)}</td>${fields.map(f=>`<td>${esc(x.p.values[f.key]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;modal(tr('reviewTitle'),body,`<button onclick="closeModal()">${tr('back')}</button><button class="primary" onclick="applyUpdates()">${tr('apply')}</button>`)}
+function applyUpdates(){pending.forEach(({p,r})=>fields.forEach(f=>{if(p.values[f.key]!==''&&p.values[f.key]!==undefined)r.values[f.key]=p.values[f.key]}));closeModal();rebuild();toast(tr('updated')+' '+pending.length+' '+tr('rowsWord'))}
+function exportBook(){if(!files.length){toast(tr('noData'));return}let wb=XLSX.utils.book_new();let masterRows=[['Tên sản phẩm (các cách viết trong file gốc)',...fields.map(f=>f.label),'Số lần xuất hiện','Sheet nguồn']];products.forEach(p=>masterRows.push([p.displayName||p.name,...fields.map(f=>p.values[f.key]??''),p.rows.length,[...new Set(p.rows.map(r=>r.sheetLabel))].join(', ')]));XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(masterRows),'BANG_TONG_HOP');files.forEach((file,fi)=>file.sheets.forEach((s)=>{let aoa=s.aoa.map(row=>row.slice());records.filter(r=>r.fileName===file.name&&r.sourceSheet===s.name).forEach(r=>{let row=aoa[r.sourceRow-1];if(!row)row=aoa[r.sourceRow-1]=[];s.fields.forEach(f=>{let v=r.values[f.key];if(v!==undefined)row[f.col]=v})});let ws=XLSX.utils.aoa_to_sheet(aoa);let sn=((fi+1)+'_'+s.name).replace(/[\\/?*\\[\\]:]/g,'_').slice(0,31);XLSX.utils.book_append_sheet(wb,ws,sn)}));XLSX.writeFile(wb,'SD_Pricing_Support.xlsx')}
+document.querySelectorAll('.nav[data-page]').forEach(n=>n.onclick=()=>showPage(n.dataset.page));$('export').onclick=exportBook;$('review').onclick=review;$('search').oninput=render;$('status').onchange=render;$('close').onclick=closeModal;$('back').onclick=e=>{if(e.target===$('back'))closeModal()};$('theme').onclick=()=>{document.body.dataset.theme=document.body.dataset.theme==='dark'?'light':'dark';$('theme').textContent=document.body.dataset.theme==='dark'?'☀':'☾'};$('lang').onclick=()=>{lang=lang==='vi'?'en':'vi';document.querySelectorAll('[data-k]').forEach(el=>el.textContent=tr(el.dataset.k));$('lang').textContent=lang==='vi'?'EN':'VI';render();showPage(currentPage)};function applyLang(){document.documentElement.lang=lang;document.querySelectorAll('[data-k]').forEach(el=>el.textContent=tr(el.dataset.k));$('search').placeholder=tr('searchPh')}
+document.querySelectorAll('.nav').forEach(n=>n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.click()}});
+$('lang').addEventListener('click',applyLang);applyLang();render();showPage('catalog');
+</script><script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script>
+let edits={},kept=[],hist=[],last=null,picked=new Set(),ready=false,saveTimer;
+const T=(v,e)=>lang==='vi'?v:e;
+const state=()=>({files:files.map(f=>({...f,sheets:[...f.sheets]})),str:JSON.stringify({records,edits,kept,fields,s:files.map(f=>[f.name,f.sheets.map(s=>s.name)])})});
+function db(mode,fn){return new Promise((ok,no)=>{const o=indexedDB.open('sd-pricing',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('s',mode),q=fn(t.objectStore('s'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)}})}
+function save(){if(!ready)return;clearTimeout(saveTimer);$('saved').textContent=T('Đang lưu…','Saving…');saveTimer=setTimeout(async()=>{try{await db('readwrite',s=>s.put({v:2,files,records,edits,kept,fields},'now'));$('saved').textContent=T('Đã tự lưu','Saved')}catch(e){$('saved').textContent=T('Không lưu được, hãy xuất file','Not saved, please export')}},1500)}
+function track(){const n=state();if(last&&n.str!==last.str){hist.push(last);if(hist.length>20)hist.shift();save()}last=n;$('undo').disabled=!hist.length}
+function undo(){const h=hist.pop();if(!h)return;const d=JSON.parse(h.str);files=h.files;records=d.records;edits=d.edits;kept=d.kept;fields=d.fields;last=null;closeModal();rebuild();if(currentPage==='sheets')renderSheets();save()}
+
+const diff=(p,f)=>!(edits[p.key]&&f.key in edits[p.key])&&new Set(p.rows.map(r=>r.values[f.key]).filter(v=>v!==''&&v!==undefined).map(String)).size>1;
+const issues=p=>fields.flatMap(f=>{const o=[];if(Number(p.values[f.key])<0)o.push(f.label+T(': số âm',': negative'));if(diff(p,f))o.push(f.label+T(': khác nhau giữa các dòng',': differs between rows'));return o});
+const baseRebuild=rebuild,baseRender=render;
+rebuild=function(){baseRebuild();products.forEach(p=>Object.assign(p.values,edits[p.key]||{}));duplicates=duplicates.filter(d=>!kept.includes(d.a+'|'+d.b));render()};
+render=function(){
+ baseRender();const list=visible;
+ if(list.length)[...$('tbody').rows].forEach((row,i)=>{const p=list[i];if(!p)return;row.dataset.key=p.key;
+  row.cells[0].insertAdjacentHTML('afterbegin',`<input type="checkbox" class="pick" ${picked.has(p.key)?'checked':''} aria-label="${esc(p.name)}"> `);
+  row.querySelector('.pick').onchange=e=>{e.target.checked?picked.add(p.key):picked.delete(p.key);bulkCount()};
+  row.querySelectorAll('input[type=number]').forEach((el,j)=>{el.dataset.col=j;el.onpaste=paste});
+  const w=issues(p);if(w.length)row.cells[2+fields.length].innerHTML+=` <span class="tag amber" title="${esc(w.join('\n'))}">⚠ ${T('Kiểm tra','Check')}</span><div class="desc">${w.map(esc).join('<br>')}</div>`});
+ picked=new Set([...picked].filter(k=>products.some(p=>p.key===k)));
+ const keep_=$('bulkField').value;$('bulkField').innerHTML=fields.map(f=>`<option value="${esc(f.key)}">${esc(f.label)}</option>`).join('');if(fields.some(f=>f.key===keep_))$('bulkField').value=keep_;
+ $('overview').innerHTML=`<h2>${T('Tiến độ nhập giá','Pricing progress')}</h2><div class="desc">${products.filter(p=>issues(p).length).length} ${T('sản phẩm cần kiểm tra','products to check')}</div>`+fields.map(f=>{const n=products.filter(p=>p.values[f.key]!=='').length;return `<div class="bar"><span>${esc(f.label)}</span><progress max="${products.length||1}" value="${n}"></progress><span>${n}/${products.length}</span></div>`}).join('');
+ $('undo').textContent=T('↶ Hoàn tác','↶ Undo');$('bulkApply').dataset.t=T('Áp dụng cho','Apply to');$('bulkValue').placeholder=T('Giá trị','Value');$('all').textContent=T('Chọn/bỏ chọn tất cả','Select/clear all');['all','missing','priced'].forEach(k=>$('status').querySelector('[value='+k+']').textContent=tr(k));$('warnOpt').textContent=T('Cần kiểm tra','Needs checking');$('pasteHint').textContent=T('Mẹo: copy một cột giá từ Excel rồi dán vào ô đầu tiên cần điền.','Tip: copy a price column from Excel and paste it into the first cell.');
+ bulkCount();track()};
+function bulkCount(){$('bulkApply').textContent=$('bulkApply').dataset.t+' '+picked.size;$('bulkApply').disabled=!picked.size}
+function num(t){let s=String(t).replace(/[\s₫đ]/gi,'');if(!s)return null;if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,'');else s=s.replace(',','.');const n=Number(s);return Number.isFinite(n)?n:NaN}
+const put=(k,f,v)=>{(edits[k]=edits[k]||{})[f]=v;const p=products.find(x=>x.key===k);if(p)p.values[f]=v};
+setValue=(k,f,v)=>{put(k,f,v===''?'':Number(v));render()};
+function paste(e){const text=e.clipboardData.getData('text').replace(/\r/g,'').replace(/\n$/,'');if(!/[\n\t.,]/.test(text))return;e.preventDefault();
+ const start=pageNo*PAGE+e.target.closest('tr').sectionRowIndex,col=+e.target.dataset.col;let bad=0;
+ text.split('\n').forEach((line,i)=>line.split('\t').forEach((c,j)=>{const r=filtered[start+i],f=fields[col+j],v=num(c);if(!r||!f||v===null)return;Number.isNaN(v)?bad++:put(r.key,f.key,v)}));
+ render();if(bad)toast(bad+T(' ô không phải số, đã bỏ qua',' non-numeric cells skipped'))}
+const baseMerge=merge;
+merge=function(id){const d=duplicates.find(x=>x.id===id);edits['merged-'+d.a]={...edits[d.b],...edits[d.a]};baseMerge(id)};
+keep=function(id){const d=duplicates.find(x=>x.id===id);kept.push(d.a+'|'+d.b);duplicates=duplicates.filter(x=>x!==d);render()};
+applyUpdates=function(){pending.forEach(({p,r})=>fields.forEach(f=>{const v=p.values[f.key];if(v!==''||(edits[p.key]&&f.key in edits[p.key]))r.values[f.key]=v}));const n=pending.length;closeModal();rebuild();toast(tr('updated')+' '+n+' '+tr('rowsWord'))};
+
+const setups=()=>{try{return JSON.parse(localStorage.getItem('sd-cols'))||{}}catch(e){return {}}};
+const baseMapping=openMapping;
+openMapping=function(file,wb){baseMapping(file,wb);const saved=setups(),sigs=[];
+ wb.SheetNames.forEach((n,i)=>{const h=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''})[0]||[];sigs[i]=JSON.stringify(h);const c=saved[sigs[i]];if(!c)return;$('prod'+i).value=c.p;document.querySelectorAll('.cost'+i).forEach(el=>el.checked=c.c.includes(+el.value))});
+ const go=$('confirmMap').onclick;
+ $('confirmMap').onclick=async()=>{const buf=/\.xlsx$/i.test(file.name)?await file.arrayBuffer():null;
+  sigs.forEach((s,i)=>saved[s]={p:+$('prod'+i).value,c:[...document.querySelectorAll('.cost'+i+':checked')].map(e=>+e.value)});try{localStorage.setItem('sd-cols',JSON.stringify(saved))}catch(e){}
+  edits={};kept=[];picked.clear();go();
+  files[0].sheets.forEach(s=>{const ref=wb.Sheets[s.name]['!ref'],a=ref?XLSX.utils.decode_range(ref).s:{r:0,c:0};s.src={buf,r0:a.r,c0:a.c}});save()}};
+const baseDemo=$('demo').onclick;
+$('demo').onclick=()=>{files=[];records=[];fields=[];edits={};kept=[];baseDemo()};
+
+const basicExport=exportBook;
+async function exportKeep(){const sheets=files.flatMap(f=>f.sheets),buf=sheets[0]?.src?.buf;if(!buf)return basicExport();
+ try{const wb=new ExcelJS.Workbook();await wb.xlsx.load(buf.slice(0));
+  wb.worksheets.slice().forEach(ws=>{if(!sheets.some(s=>s.name===ws.name))wb.removeWorksheet(ws.id)});
+  files.forEach(f=>f.sheets.forEach(s=>{const ws=wb.getWorksheet(s.name);records.filter(r=>r.fileName===f.name&&r.sourceSheet===s.name).forEach(r=>s.fields.forEach(x=>{const v=r.values[x.key];if(v!==undefined&&v!==(s.aoa[r.sourceRow-1][x.col]??''))ws.getCell(s.src.r0+r.sourceRow,s.src.c0+x.col+1).value=v===''?null:v}))}));
+  let name='BANG_TONG_HOP',i=2;while(wb.getWorksheet(name))name='BANG_TONG_HOP_'+i++;
+  const m=wb.addWorksheet(name);m.addRow(['Tên sản phẩm',...fields.map(f=>f.label),'Số lần xuất hiện','Sheet nguồn']).font={bold:true};products.forEach(p=>m.addRow([p.displayName||p.name,...fields.map(f=>p.values[f.key]),p.rows.length,[...new Set(p.rows.map(r=>r.sheetLabel))].join(', ')]));m.columns.forEach((c,i)=>c.width=i?20:40);
+  wb.calcProperties.fullCalcOnLoad=true;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()]));a.download='SD_Pricing_Support.xlsx';a.click()
+ }catch(e){console.error(e);if(confirm(T('Không giữ được định dạng cho file này. Xuất bản chỉ có dữ liệu (mất định dạng và công thức)?','Formatting cannot be kept for this file. Export data only (formatting and formulas are lost)?')))basicExport()}}
+
+$('export').onclick=exportKeep;let typing;$('search').oninput=()=>{clearTimeout(typing);typing=setTimeout(()=>{pageNo=0;render()},300)};$('status').onchange=()=>{pageNo=0;render()};$('undo').onclick=undo;
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();undo()}});
+$('all').onclick=()=>{const k=filtered.map(p=>p.key);picked=k.every(x=>picked.has(x))?new Set():new Set(k);render()};
+$('bulkApply').onclick=()=>{const v=num($('bulkValue').value),f=$('bulkField').value;if(v===null||Number.isNaN(v)||!f)return toast(T('Hãy nhập một số hợp lệ','Enter a valid number'));picked.forEach(k=>put(k,f,v));render()};
+function migrate(){const next={};let lost=0;Object.entries(edits).forEach(([old,v])=>{if(old.startsWith('merged-')){next[old]=v;return}const k=new Set(records.filter(r=>!r.masterKey&&norm(r.name)===old).map(r=>productKey(r.name)));if(k.size===1)next[[...k][0]]=v;else if(k.size)lost+=k.size});edits=next;kept=[];return lost}
+(async()=>{try{const d=await db('readonly',s=>s.get('now'));if(d){({files,records,edits,kept,fields}=d);const lost=d.v===2?0:migrate();rebuild();if(lost)toast(T('Đã tách sản phẩm trùng nhầm. Hãy nhập lại giá cho ','Products were separated. Re-enter prices for ')+lost+T(' mục.',' items.'))}}catch(e){}hist=[];last=state();ready=true;render()})();
+</script>
+<script>
+$('guide').onclick=()=>{
+ const g=lang==='vi'?{s:[['Nhập file','Vào Danh mục sản phẩm, bấm Chọn file và chọn file Excel. Muốn tập thử thì bấm Dùng dữ liệu mẫu.'],['Chọn cột','Web đã đoán sẵn dòng tiêu đề, cột tên sản phẩm và cột giá. Hãy kiểm tra lại; muốn chọn một cột giá cho mọi sheet thì tick ở đầu cửa sổ. Đoán sai thì mở sheet đó để sửa Dòng tiêu đề trước, rồi chọn lại cột. Xong bấm Lưu thiết lập.'],['Gộp sản phẩm trùng','Vào Đối chiếu sản phẩm. Chỉ gộp khi chắc chắn là cùng một sản phẩm, cùng quy cách.'],['Nhập giá','Gõ vào từng ô, dán một cột giá từ Excel, hoặc tick nhiều sản phẩm rồi bấm Áp dụng.'],['Kiểm tra','Ở bộ lọc, chọn Cần kiểm tra hoặc Thiếu giá trị để xem những dòng cần sửa.'],['Cập nhật','Bấm Xem trước cập nhật, xem lại rồi bấm Xác nhận cập nhật. Phải làm bước này thì giá mới được đưa về các sheet gốc.'],['Xuất file','Bấm Xuất workbook để tải file Excel mới.']],t:'Bấm nhầm thì dùng nút Hoàn tác. Web tự lưu trên máy này, nhưng bạn vẫn nên xuất file để lưu trữ. Dùng máy chung thì xóa workbook trong mục Sheet trong workbook khi làm xong.'}
+ :{s:[['Import','Open Product catalog, click Choose files and pick your Excel file. To practise, click Load sample.'],['Choose columns','For each sheet, pick the product name column, tick the columns to price, then save.'],['Merge duplicates','Open Match review. Merge only if it is the same product and specification.'],['Enter prices','Type into cells, paste a price column from Excel, or tick several products and apply one value.'],['Check','Filter by Needs checking or Missing values.'],['Update','Click Review updates, then Confirm updates. This writes the prices back to the source sheets.'],['Export','Click Export workbook to download a new Excel file.']],t:'Use Undo for mistakes. Data is saved on this device, but still export a copy. On a shared computer, delete the workbook under Workbook sheets when done.'};
+ modal(tr('guide'),`<ol class="guide">${g.s.map(x=>`<li><b>${x[0]}.</b> ${x[1]}</li>`).join('')}</ol><div class="notice">${g.t}</div>`,`<button class="primary" onclick="closeModal()">${lang==='vi'?'Đã hiểu':'Got it'}</button>`)};
+</script>
+<script>
+(()=>{
+const fold=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const filled=v=>String(v??'').trim()!=='';
+const NAME=[/\bten (hang|san pham|vat tu|thiet bi|hang hoa|sp)\b|product name|item name/,/san pham|hang hoa|vat tu|product|\bitem\b|description|dien giai|mo ta|noi dung|^ten\b|\bname\b/];
+const PRICE=/\bgia\b|don gia|price|\brate\b|\bcost\b|chi phi|\bphi\b|thue|van chuyen/;
+const colName=j=>XLSX.utils.encode_col(j);
+
+function detect(aoa){let best=0,top=-1;aoa.slice(0,40).forEach((row,i)=>{const t=row.filter(v=>filled(v)&&typeof v!=='number').map(fold);if(t.length<2)return;const score=new Set(t).size+(t.some(x=>NAME.some(r=>r.test(x)))?20:0)+(t.some(x=>PRICE.test(x))?10:0)-i*.1-(t.some(x=>x.length>60)?5:0);if(score>top){top=score;best=i}});return best}
+function depthOf(s){let d=1;s.merges.forEach(m=>{if(m.s.r===s.hr)d=Math.max(d,m.e.r-m.s.r+1,m.e.c>m.s.c&&m.e.c-m.s.c<s.width-1?2:1)});return Math.min(d,3)}
+function build(s){
+ const grid=[];for(let r=s.hr;r<s.hr+s.depth;r++)grid.push(Array.from({length:s.width},(_,c)=>s.aoa[r]?.[c]??''));
+ s.merges.forEach(m=>{for(let r=Math.max(m.s.r,s.hr);r<=Math.min(m.e.r,s.hr+s.depth-1);r++)for(let c=m.s.c;c<=m.e.c;c++)grid[r-s.hr][c]=s.aoa[m.s.r]?.[m.s.c]??''});
+ const seen={};s.headers=Array.from({length:s.width},(_,c)=>{let l=[...new Set(grid.map(g=>String(g[c]).replace(/\s+/g,' ').trim()).filter(Boolean))].join(' - ')||(lang==='vi'?'Cột ':'Column ')+colName(c+s.c0);seen[l]=(seen[l]||0)+1;return seen[l]>1?l+' ('+colName(c+s.c0)+')':l});
+ s.data=s.aoa.slice(s.hr+s.depth);
+ s.used=s.headers.map((_,c)=>filled(grid[0][c])||s.data.some(r=>filled(r[c])));
+}
+function guess(s){
+ const f=s.headers.map(fold),ok=j=>s.used[j]&&!/^(stt|ma|code|sku|so|item|items|no|tt)\b/.test(f[j]);
+ let p=-1;for(const re of NAME){p=f.findIndex((h,j)=>ok(j)&&re.test(h));if(p>=0)break}
+ if(p<0){let most=-1;s.headers.forEach((_,j)=>{const n=new Set(s.data.map(r=>r[j]).filter(v=>typeof v==='string'&&v.trim().length>3)).size;if(n>most){most=n;p=j}})}
+ s.p=Math.max(p,0);s.c=new Set(f.map((h,j)=>j!==s.p&&PRICE.test(h)&&!/thanh tien/.test(h)?j:-1).filter(j=>j>=0));
+ if(f.some(h=>/unit rate/.test(h)))s.c.forEach(j=>{if(/^rate( vnd)?$/.test(f[j]))s.c.delete(j)});
+}
+const sig=s=>JSON.stringify(s.headers.map(fold));
+function remember(s){const c=setups()[sig(s)];if(c){s.p=c.p;s.c=new Set(c.c)}}
+function reset(s,hr,depth){s.hr=hr;s.depth=depth||depthOf(s);build(s);guess(s);remember(s)}
+
+let rowMode='head';
+const col=(s,re)=>s.headers.findIndex(h=>re.test(fold(h)));
+function isItem(s,line){if(!filled(line[s.p]))return false;if(rowMode==='all')return true;
+ const item=col(s,/^(item|items|stt|tt|no)\b/);if(item>=0&&item!==s.p&&/^([a-z]|[ivxl]+)(\.\d+)*\.?$/i.test(String(line[item]).trim()))return false;
+ if(rowMode==='qty'){const q=[col(s,/^(unit|dvt|don vi)( tinh)?$/),col(s,/^(q ty|qty|quantity|khoi luong|so luong)\b/)].filter(j=>j>=0);return !q.length||q.some(j=>filled(line[j]))}return true}
+openMapping=function(file,wb){
+ const sheets=wb.SheetNames.map(name=>{const ws=wb.Sheets[name],a=ws['!ref']?XLSX.utils.decode_range(ws['!ref']).s:{r:0,c:0},aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',blankrows:true});
+  const s={name,aoa,r0:a.r,c0:a.c,width:aoa.reduce((m,r)=>Math.max(m,r.length),0),merges:(ws['!merges']||[]).map(m=>({s:{r:m.s.r-a.r,c:m.s.c-a.c},e:{r:m.e.r-a.r,c:m.e.c-a.c}}))};
+  s.hr=detect(aoa);reset(s,s.hr);s.on=s.data.some(r=>r.some(filled));return s});
+ const rows=s=>s.data.filter(r=>isItem(s,r)).length;
+ const card=(s,i,open)=>`<details class="mapcard" data-i="${i}" ${open?'open':''}><summary><input type="checkbox" data-a="on" ${s.on?'checked':''}> <b>${esc(s.name)}</b> <span class="desc">${s.on?`${T('Tên','Name')}: ${esc(s.headers[s.p]||'?')} · ${s.c.size} ${T('cột giá','price columns')} · ${rows(s)} ${T('dòng','rows')}`:T('Không xử lý','Skipped')}</span></summary>
+  <div class="toolbar"><label>${T('Dòng tiêu đề','Header row')} <input type="number" data-a="hr" min="1" max="${s.aoa.length}" value="${s.hr+s.r0+1}" style="width:80px"></label><label>${T('Số dòng tiêu đề','Header lines')} <select data-a="depth">${[1,2,3].map(n=>`<option ${n===s.depth?'selected':''}>${n}</option>`).join('')}</select></label></div>
+  <div class="tablewrap preview"><table>${s.aoa.slice(Math.max(0,s.hr-2),s.hr+s.depth+3).map((r,k)=>{const n=Math.max(0,s.hr-2)+k;return `<tr class="${n>=s.hr&&n<s.hr+s.depth?'head':''}"><th>${n+s.r0+1}</th>${Array.from({length:s.width},(_,c)=>`<td>${esc(String(r[c]??'').slice(0,30))}</td>`).join('')}</tr>`}).join('')}</table></div>
+  <label>${tr('productCol')}</label><select data-a="p">${s.headers.map((h,j)=>s.used[j]?`<option value="${j}" ${j===s.p?'selected':''}>${colName(j+s.c0)} · ${esc(h)}</option>`:'').join('')}</select>
+  <label>${tr('priceCols')}</label><div class="checklist">${s.headers.map((h,j)=>s.used[j]&&j!==s.p?`<label class="check"><input type="checkbox" data-a="c" value="${j}" ${s.c.has(j)?'checked':''}> ${colName(j+s.c0)} · ${esc(h)}</label>`:'').join('')}</div></details>`;
+ const common=()=>{const m=new Map();sheets.forEach(s=>s.on&&s.headers.forEach((h,j)=>{if(!s.used[j]||j===s.p)return;const k=fold(h),x=m.get(k)||{h,n:0,t:0};x.n++;if(s.c.has(j))x.t++;m.set(k,x)}));return [...m].map(([k,x])=>`<label class="check"><input type="checkbox" data-all="${esc(k)}" ${x.t===x.n?'checked':''}> ${esc(x.h)} <span class="muted">(${x.t}/${x.n})</span></label>`).join('')};
+ const draw=()=>{const open=new Set([...document.querySelectorAll('details.mapcard[open]')].map(d=>+d.dataset.i));if(!$('cards').children.length)open.add(0);$('common').innerHTML=common();const names=new Map(),cur=new Set();sheets.forEach(s=>{if(!s.on)return;s.headers.forEach((h,j)=>{if(s.used[j])names.set(fold(h),h)});cur.add(fold(s.headers[s.p]))});const one=cur.size===1?[...cur][0]:'';$('allName').innerHTML=`<option value="" disabled ${one?'':'selected'}>${T('Đang khác nhau giữa các sheet','Differs between sheets')}</option>`+[...names].map(([k,h])=>`<option value="${esc(k)}" ${k===one?'selected':''}>${esc(h)}</option>`).join('');$('cards').innerHTML=sheets.map((s,i)=>card(s,i,open.has(i))).join('')};
+ modal(tr('configure')+' · '+file.name,`${files.length?`<div class="notice warn">${T('Lưu file này sẽ thay thế workbook đang mở.','Saving replaces the open workbook.')}</div>`:''}<div class="notice">${T('Web đã tự đoán dòng tiêu đề và cột. Hãy kiểm tra lại trước khi lưu.','Header rows and columns were guessed. Check them before saving.')}</div><p><b>${T('Cột tên sản phẩm cho tất cả sheet','Product column for all sheets')}</b></p><select id="allName"></select><p><b>${T('Chọn cột giá cho tất cả sheet','Pick price columns for all sheets')}</b></p><div class="checklist" id="common"></div><p><b>${T('Dòng nào là sản phẩm?','Which rows are products?')}</b></p><select id="rowMode">${[['head',T('Bỏ dòng tiêu đề mục (A, I, I.1…)','Skip section headings (A, I, I.1…)')],['qty',T('Chỉ dòng có đơn vị hoặc khối lượng','Only rows with a unit or quantity')],['all',T('Lấy tất cả các dòng','All rows')]].map(([v,t])=>`<option value="${v}" ${v===rowMode?'selected':''}>${t}</option>`).join('')}</select><p><b>${T('Chi tiết từng sheet','Per sheet')}</b></p><div id="cards"></div>`,`<button onclick="closeModal()">${tr('cancel')}</button><button class="primary" id="confirmMap">${tr('save')}</button>`);
+ draw();
+ $('common').parentElement.onchange=e=>{const el=e.target,all=el.dataset.all;
+  if(el.id==='rowMode')rowMode=el.value;
+  else if(el.id==='allName')sheets.forEach(s=>{const j=s.on?s.headers.findIndex((h,i)=>s.used[i]&&fold(h)===el.value):-1;if(j>=0){s.p=j;s.c.delete(j)}});
+  else if(all!==undefined)sheets.forEach(s=>s.on&&s.headers.forEach((h,j)=>{if(fold(h)===all&&j!==s.p)el.checked?s.c.add(j):s.c.delete(j)}));
+  else{const d=el.closest('details');if(!d)return;const s=sheets[+d.dataset.i],a=el.dataset.a;
+   if(a==='on')s.on=el.checked;if(a==='p'){s.p=+el.value;s.c.delete(s.p)}if(a==='c')el.checked?s.c.add(+el.value):s.c.delete(+el.value);
+   if(a==='hr')reset(s,Math.min(Math.max(+el.value-1-s.r0,0),s.aoa.length-1));if(a==='depth')reset(s,s.hr,+el.value)}
+  draw()};
+ $('confirmMap').onclick=async()=>{const buf=/\.xlsx$/i.test(file.name)?await file.arrayBuffer():null,saved=setups(),newFields=[],newRecords=[];
+  const out=sheets.map(s=>{const sf=s.on?[...s.c].sort((a,b)=>a-b).map(j=>{const label=s.headers[j],key=productKey(label);if(!newFields.some(x=>x.key===key))newFields.push({key,label});return {col:j,key,label}}):[];
+   if(s.on){saved[sig(s)]={p:s.p,c:[...s.c]};s.data.forEach((line,i)=>{const name=String(line[s.p]??'').trim();if(!isItem(s,line)||/^(tong cong|cong|tong tien)$/.test(fold(name)))return;const n=s.hr+s.depth+i+1,values={};sf.forEach(f=>values[f.key]=line[f.col]??'');newRecords.push({name,values,fileName:file.name,sheetLabel:s.name,sourceSheet:s.name,sourceRow:n,rowNo:n+s.r0})})}
+   return {name:s.name,aoa:s.aoa,headers:s.headers,productCol:s.p,fields:sf,src:{buf,r0:s.r0,c0:s.c0}}});
+  if(!newFields.length)return toast(T('Hãy chọn ít nhất một cột giá','Pick at least one price column'));
+  try{localStorage.setItem('sd-cols',JSON.stringify(saved))}catch(e){}
+  edits={};kept=[];picked.clear();files=[{name:file.name,sheets:out}];records=newRecords;fields=newFields;closeModal();rebuild();save();toast(tr('imported')+' '+newRecords.length+' '+tr('rowsWord'))};
+};
+})();
+</script>
+<script>
+(()=>{const nums=t=>(String(t).match(/\d+([.,]\d+)?/g)||[]).join('|'),find=k=>products.find(p=>p.key===k);
+$('dupeList').insertAdjacentHTML('beforebegin','<div class="actions" style="margin-bottom:10px"><button id="keepAll"></button><button class="primary" id="mergeAll"></button></div>');
+const label=()=>{$('keepAll').textContent=T('Giữ riêng tất cả','Keep all separate');$('mergeAll').textContent=T('Gộp tất cả','Merge all')};label();$('lang').addEventListener('click',label);
+$('keepAll').onclick=()=>{const n=duplicates.length;if(!n)return;kept.push(...duplicates.map(d=>d.a+'|'+d.b));duplicates=[];render();toast(T('Đã giữ riêng ','Kept separate: ')+n+T(' cặp',' pairs'))};
+$('mergeAll').onclick=()=>{if(!duplicates.length)return;const diff=duplicates.filter(d=>nums(find(d.a).name)!==nums(find(d.b).name)).length;
+ modal(T('Gộp tất cả','Merge all'),`<p>${duplicates.length} ${T('cặp đang chờ. Các cặp nối tiếp nhau sẽ gộp thành một sản phẩm. Bấm nhầm thì dùng Hoàn tác.','pairs pending. Linked pairs become one product. Use Undo to revert.')}</p><label class="check"><input type="checkbox" id="skipNum" checked> ${T('Bỏ qua các cặp khác số hoặc kích thước','Skip pairs with different numbers or sizes')} (${diff})</label>`,`<button onclick="closeModal()">${tr('cancel')}</button><button class="primary" id="doMerge">${T('Gộp','Merge')}</button>`);
+ $('doMerge').onclick=()=>{const skip=$('skipNum').checked,up={},root=k=>up[k]?up[k]=root(up[k]):k;let n=0;
+  duplicates.forEach(d=>{if(skip&&nums(find(d.a).name)!==nums(find(d.b).name))return;const a=root(d.a),b=root(d.b);if(a!==b){up[b]=a;n++}});
+  const groups={};Object.keys(up).forEach(k=>{const r=root(k);(groups[r]=groups[r]||[r]).push(k)});
+  Object.entries(groups).forEach(([r,keys])=>{const nk='merged-'+r,name=find(r).name;edits[nk]=Object.assign({},...keys.slice().reverse().map(k=>edits[k]||{}));keys.forEach(k=>find(k).rows.forEach(x=>{x.masterKey=nk;x.masterName=name}))});
+  closeModal();rebuild();toast(T('Đã gộp ','Merged ')+n+T(' cặp',' pairs'))}}})();
+</script>
+</body></html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SD Pricing</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+:root{font-family:"Segoe UI",system-ui,sans-serif;color:#202124;background:#f5f6f8}
+*{box-sizing:border-box}
+body{margin:0;padding:10px;font-size:12px;line-height:1.45;min-width:250px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#17191d;color:#fff;border-radius:10px;padding:10px 11px;margin-bottom:9px;box-shadow:0 2px 8px #00000012}
+.brand{font-size:14px;font-weight:700;letter-spacing:.2px}.brand b{color:#f3a33b}
+.live{font-size:10px;color:#c9f3d4;white-space:nowrap}
+section{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-bottom:9px}
+h2{font-size:12px;margin:0 0 8px;font-weight:700;color:#30343b}
+button{font:inherit;font-weight:600;border:1px solid #d9dde3;background:#fff;color:#30343b;border-radius:7px;padding:7px 8px;margin:2px 2px 2px 0;cursor:pointer;width:100%;text-align:left}
+button:hover{background:#f4f5f7}button.primary{background:#202329;border-color:#202329;color:#fff;text-align:center}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}.actions button{margin:0}.actions .wide{grid-column:1/-1}
+input{font:inherit;box-sizing:border-box;width:100%;padding:7px 8px;border:1px solid #d9dde3;border-radius:7px;background:#fff;color:#202124;min-width:0}
+input:focus{outline:2px solid #e5a64c55;border-color:#d28a27}
+.p{border-top:1px solid #eef0f2;padding:9px 0}.p:first-child{border-top:0}
+.p b{display:block;font-size:12px;margin-bottom:5px;overflow-wrap:anywhere}
+.p label{display:block;font-size:10px;color:#68707c;margin-top:6px}
+.muted{color:#747b86;font-size:10px}
+#conf>div{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:5px 0;border-top:1px solid #f0f1f3}
+#conf button{width:auto;padding:2px 6px;margin-left:auto;color:#9a3434}
+#list{margin-top:7px}
+#msg{position:sticky;bottom:0;z-index:4;background:#fff3df;border:1px solid #f4dfbd;color:#684817;border-radius:8px;padding:8px;margin-top:8px;overflow-wrap:anywhere}
+#msg:empty{display:none}
+details summary{cursor:pointer;font-weight:600}
+details ol{padding-left:18px;margin:8px 0 0;color:#59616d}
+details li{margin-bottom:5px}
+.toolbar-note{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+.toolbar-note span{font-size:10px;color:#747b86}
+</style>
+</head>
+<body>
+<header><div class="brand"><b>SD</b> PRICING</div><div class="live" id="live">EXCEL WORKBOOK</div></header>
+<section>
+  <details>
+    <summary>Hướng dẫn sử dụng</summary>
+    <ol>
+      <li>Chọn ô tiêu đề cột tên sản phẩm trong Excel, rồi bấm nút 1.</li>
+      <li>Chọn các ô tiêu đề cột giá (giữ Ctrl để chọn nhiều), rồi bấm nút 2.</li>
+      <li>Muốn áp dụng cấu trúc cột cho sheet khác, bấm nút 3.</li>
+      <li>Bấm Tải danh sách, sửa giá tại đây rồi ghi vào Excel.</li>
+    </ol>
+  </details>
+</section>
+<section>
+  <h2>CẤU HÌNH CỘT</h2>
+  <button id="bName">1 · Chọn cột tên sản phẩm</button>
+  <button id="bPrice">2 · Chọn cột giá</button>
+  <button id="bAll">3 · Áp dụng cho các sheet khác</button>
+  <div id="conf" class="muted"></div>
+</section>
+<section>
+  <h2>CHỈNH SỬA GIÁ</h2>
+  <div class="actions">
+    <button class="primary" id="bLoad">Tải danh sách</button>
+    <button class="primary" id="bWrite">Ghi vào Excel</button>
+    <button id="bUndo" class="wide">Hoàn tác lần ghi gần nhất</button>
+  </div>
+  <input id="q" placeholder="Tìm sản phẩm..." style="margin-top:8px">
+  <div class="toolbar-note"><span id="count">Chưa tải dữ liệu</span><span>Tự cập nhật khi Excel thay đổi</span></div>
+  <div id="list"></div>
+</section>
+<div id="msg" role="status" aria-live="polite"></div>
+<script src="taskpane.js"></script>
+</body>
+</html>
