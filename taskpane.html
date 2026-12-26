@@ -9,7 +9,7 @@
 :root{font-family:"Segoe UI",system-ui,sans-serif;color:#202124;background:#f5f6f8}
 *{box-sizing:border-box}
 body{margin:0;padding:10px;font-size:12px;line-height:1.45;min-width:250px}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#17191d;color:#fff;border-radius:10px;padding:10px 11px;margin-bottom:9px;box-shadow:0 2px 8px #00000012}
+header{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#17191d;color:#fff;border-radius:10px;padding:10px 11px;margin-bottom:9px;box-shadow:0 2px 8px #00000012}
 .brand{font-size:14px;font-weight:700;letter-spacing:.2px}.brand b{color:#f3a33b}
 .live{font-size:10px;color:#c9f3d4;white-space:nowrap}
 section{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-bottom:9px}
@@ -27,6 +27,10 @@ input:focus{outline:2px solid #e5a64c55;border-color:#d28a27}
 #conf>div{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:5px 0;border-top:1px solid #f0f1f3}
 #conf button{width:auto;padding:2px 6px;margin-left:auto;color:#9a3434}
 #list{margin-top:7px}
+.sticky-tools{position:sticky;top:0;z-index:20;background:#f5f6f8;padding:6px 0 7px;margin:0 0 8px}
+.sticky-tools section{margin:0;box-shadow:0 3px 9px #0000000d}
+.sticky-tools .toolbar-note{margin-top:7px;margin-bottom:0}
+
 #msg{position:sticky;bottom:0;z-index:4;background:#fff3df;border:1px solid #f4dfbd;color:#684817;border-radius:8px;padding:8px;margin-top:8px;overflow-wrap:anywhere}
 #msg:empty{display:none}
 details summary{cursor:pointer;font-weight:600}
@@ -56,17 +60,19 @@ details li{margin-bottom:5px}
   <button id="bAll">3 · Áp dụng cho các sheet khác</button>
   <div id="conf" class="muted"></div>
 </section>
-<section>
-  <h2>CHỈNH SỬA GIÁ</h2>
-  <div class="actions">
-    <button class="primary" id="bLoad">Tải danh sách</button>
-    <button class="primary" id="bWrite">Ghi vào Excel</button>
-    <button id="bUndo" class="wide">Hoàn tác lần ghi gần nhất</button>
-  </div>
-  <input id="q" placeholder="Tìm sản phẩm..." style="margin-top:8px">
-  <div class="toolbar-note"><span id="count">Chưa tải dữ liệu</span><span>Tự cập nhật khi Excel thay đổi</span></div>
-  <div id="list"></div>
-</section>
+<div class="sticky-tools">
+  <section>
+    <h2>CHỈNH SỬA GIÁ</h2>
+    <div class="actions">
+      <button class="primary" id="bLoad">Tải danh sách</button>
+      <button class="primary" id="bWrite">Ghi vào Excel</button>
+      <button id="bUndo" class="wide">Hoàn tác lần ghi gần nhất</button>
+    </div>
+    <input id="q" placeholder="Tìm sản phẩm..." style="margin-top:8px">
+    <div class="toolbar-note"><span id="count">Chưa tải dữ liệu</span><span>Tự cập nhật khi Excel thay đổi</span></div>
+  </section>
+</div>
+<section><div id="list"></div></section>
 <div id="msg" role="status" aria-live="polite"></div>
 <script src="taskpane.js"></script>
 </body>
